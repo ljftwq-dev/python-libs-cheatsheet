@@ -5,6 +5,7 @@
 示例代码只做语法检查（ast.parse），不执行。
 """
 import ast
+import os
 import re
 import shutil
 import subprocess
@@ -12,9 +13,29 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+import pytest
+
 import build_html
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def build_html_text(tmp_path):
+    """生成到临时目录并把 HTML 读回来。"""
+    out = tmp_path / "cheatsheet.html"
+    build_html.build(out)
+    return out.read_text(encoding="utf-8")
+
+
+def css_rule_block(css, header):
+    """取出 CSS 里 header 之后那个配平的 {…} 块的内容。"""
+    i = css.index(header)
+    j = css.index("{", i) + 1
+    depth, start = 1, j
+    while depth:
+        depth += {"{": 1, "}": -1}.get(css[j], 0)
+        j += 1
+    return css[start:j - 1]
 
 
 def flat_entries():
@@ -117,13 +138,49 @@ def test_build_is_deterministic(tmp_path):
 
 def test_html_is_single_file_and_offline(tmp_path):
     """README 承诺"单文件、离线可用"：不引用外部资源，模板占位符全部替换掉。"""
-    out = tmp_path / "cheatsheet.html"
-    build_html.build(out)
-    doc = out.read_text(encoding="utf-8")
+    doc = build_html_text(tmp_path)
     assert not re.search(r"<(?:script|img|iframe|link|video|audio|source)\b[^>]*\bsrc\s*=", doc, re.I)
     assert not re.search(r"<link\b", doc, re.I)
     for marker in ("{{TOTAL}}", "{{TABS}}", "{{NAV}}", "{{BODY}}", "{{DATE}}"):
         assert marker not in doc, f"模板占位符 {marker} 没有被替换"
+
+
+def test_theme_is_decided_before_the_body(tmp_path):
+    """深色模式：主题要在 <body> 之前定好（存过的偏好优先，否则跟系统），否则深色用户先看到一屏浅色。"""
+    doc = build_html_text(tmp_path)
+    head, body = doc.split("<body>", 1)
+    head_script = head[head.index("<script>"):]
+    for needle in ("resolveTheme(t,s)", "localStorage.getItem('cheatsheet-theme')",
+                   "matchMedia('(prefers-color-scheme: dark)')", "setAttribute('data-theme'"):
+        assert needle in head_script, needle
+    # 正文里的脚本只负责按钮切换和跟随系统变化，不再自己读偏好来决定初始主题
+    assert "setAttribute('data-theme'" in body and "resolveTheme(null,mq.matches)" in body
+
+
+def test_print_stylesheet_prints_entries_only(tmp_path):
+    """打印 / 存 PDF：顶栏、库切换、侧栏、复制按钮不印；深色模式下也按浅色印；卡片不拆页。"""
+    css = re.search(r"<style>(.*?)</style>", build_html_text(tmp_path), re.S).group(1)
+    block = css_rule_block(css, "@media print")
+    assert "@page{margin:" in block, "打印要留页边距"
+    assert re.search(r"\.topbar[^{}]*\.tabs[^{}]*\.sidebar[^{}]*\.copy-btn[^{}]*\{display:none!important\}", block)
+    assert re.search(r":root,\[data-theme=dark\]\{[^}]*--code-bg:#f", block), "打印时深色变量要换回浅色"
+    assert re.search(r"\.card\{[^}]*break-inside:avoid", block)
+    assert ".grid{display:block" in block, "打印时不用 grid（grid 分页不可靠），改用分栏"
+
+
+def test_page_script_logic_with_node(tmp_path):
+    """页面脚本里不碰 DOM 的函数（搜索分词 / 高亮切分 / 主题判定）用 Node 自带的测试跑；没装 Node 就跳过。"""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("没装 Node，跳过页面脚本测试")
+    out = tmp_path / "cheatsheet.html"
+    build_html.build(out)
+    env = dict(os.environ, CHEATSHEET_HTML=str(out))
+    r = subprocess.run([node, "--test", str(ROOT / "tests" / "js" / "page.test.mjs")],
+                       cwd=tmp_path, env=env, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stdout + r.stderr
+    m = re.search(r"(?:# |ℹ )tests (\d+)", r.stdout)
+    assert m and int(m.group(1)) >= 5, "Node 测试没跑起来:\n" + r.stdout + r.stderr
 
 
 def test_readme_table_matches_data():
