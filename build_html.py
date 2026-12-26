@@ -5,9 +5,13 @@
 import argparse
 import html
 import importlib
+import re
 from pathlib import Path
 
 OUTPUT_NAME = "cheatsheet.html"
+
+# 页眉上显示的"内容更新到"。改过词条内容就把它改成当月（格式 YYYY-MM）。
+DATA_UPDATED = "2026-12"
 
 LIBS = ["numpy", "pandas", "sklearn", "torch"]
 
@@ -34,9 +38,21 @@ def collect():
     return libs, total
 
 
-def entry_card(lib_id, sec_name, idx, e):
+def entry_id(lib_id, name, used):
+    """卡片的锚点 id：函数名里的字母数字（中文也算）留下，别的字符换成 -，
+    例如 linalg.solve → numpy-linalg-solve、基础切片 → numpy-基础切片。
+    id 只取决于函数名，中间插一条新词条不会让别的 id 变；撞名时加 -2、-3。"""
+    slug = "-".join(filter(None, re.split(r"[^0-9a-z\u4e00-\u9fff]+", name.replace("_", " ").lower())))
+    eid, n = f"{lib_id}-{slug}", 2
+    while eid in used:
+        eid, n = f"{lib_id}-{slug}-{n}", n + 1
+    used.add(eid)
+    return eid
+
+
+def entry_card(lib_id, sec_name, e, used):
     name, sig, desc, code, out = e
-    eid = f"{lib_id}-{idx}"
+    eid = entry_id(lib_id, name, used)
     hl = f'data-hl="{esc(name.lower())} {esc(sec_name.lower())} {esc(desc.lower())} {esc(sig.lower())}"'
     return f'''<div class="card lib-{lib_id}" {hl} id="{eid}">
   <div class="card-head"><span class="fname">{esc(name)}</span><span class="fsec">{esc(sec_name)}</span></div>
@@ -69,26 +85,23 @@ def build(out_path=None):
 
     # 正文
     body_parts = []
+    used_ids = set()
     for lib_id, lib_name, data, n in libs:
         meta = LIB_META[lib_id]
         body_parts.append(f'<div class="lib-block" data-lib="{lib_id}">')
         body_parts.append(
             f'<h2 class="lib-title" style="--lc:{meta["color"]}">{meta["icon"]} {esc(meta["name"])}'
             f'<span class="lib-count">{n} 个函数 · {len(data)} 类</span></h2>')
-        idx = 0
         for si, (sec, entries) in enumerate(data, 1):
             sid = f"sec-{lib_id}-{si}"
             body_parts.append(f'<h3 class="sec-title" id="{sid}" data-lib="{lib_id}">{esc(sec)}<i>{len(entries)}</i></h3>')
-            cards = []
-            for e in entries:
-                idx += 1
-                cards.append(entry_card(lib_id, sec, idx, e))
+            cards = [entry_card(lib_id, sec, e, used_ids) for e in entries]
             body_parts.append('<div class="grid">' + "".join(cards) + "</div>")
         body_parts.append("</div>")
 
     html_doc = TEMPLATE.replace("{{TOTAL}}", str(total)).replace("{{TABS}}", "".join(tab_parts)) \
         .replace("{{NAV}}", "".join(nav_parts)).replace("{{BODY}}", "".join(body_parts)) \
-        .replace("{{DATE}}", "2026-09")
+        .replace("{{DATE}}", DATA_UPDATED)
     out = Path(out_path) if out_path else Path(__file__).resolve().with_name(OUTPUT_NAME)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html_doc, encoding="utf-8")
@@ -163,10 +176,15 @@ a{color:var(--accent);text-decoration:none}
 /* 卡片网格 */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(395px,100%),1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--lc,var(--accent));
-  border-radius:12px;padding:13px 16px;box-shadow:var(--shadow);transition:.15s}
+  border-radius:12px;padding:13px 16px;box-shadow:var(--shadow);transition:.15s;scroll-margin-top:120px}
 .card:hover{transform:translateY(-2px)}
+/* 用 #锚点 打开、或在结果间跳转时，当前这张卡片描一圈边 */
+.card:target,.card.is-cur{outline:3px solid var(--accent);outline-offset:3px}
 .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .fname{font-family:Consolas,"JetBrains Mono",monospace;font-weight:700;font-size:15.5px;color:var(--lc,var(--accent))}
+.fname.link{cursor:pointer;border-bottom:1px dashed transparent}
+.fname.link:hover{border-bottom-color:currentColor}
+.fname.copied::after{content:"✓ 链接已复制";font-size:11px;font-weight:400;color:var(--muted);margin-left:6px}
 .fsec{font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0}
 .fsig{margin-top:2px}
 .fsig code{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);word-break:break-all}
@@ -197,7 +215,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   .topbar,.tabs,.sidebar,.copy-btn,#empty{display:none!important}
   .layout{display:block;padding:0;max-width:none}
   .grid{display:block;columns:2;column-gap:12px}
-  .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .card{box-shadow:none;outline:none;break-inside:avoid;page-break-inside:avoid}
   .lib-title,.sec-title{break-after:avoid;page-break-after:avoid}
   mark{background:none}
   .fout code{color:#2d5a1e}
@@ -241,6 +259,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     for(i=0;i<parts.length;i++){if(parts[i]!=='')out.push({t:parts[i],hit:i%2===1})}
     return out;
   }
+  // 在结果间跳转的下标：还没选中时，向下从第 0 个开始、向上从最后一个开始；到头绕回
+  function stepIndex(cur,count,step){if(!count)return -1;if(cur<0)return step>0?0:count-1;return (cur+step+count)%count}
   /*== pure-end ==*/
   var cards=[].slice.call(document.querySelectorAll('.card'));
   var secs=[].slice.call(document.querySelectorAll('.sec-title'));
@@ -305,16 +325,54 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       var okLib=(curLib==='all'||a.dataset.lib===curLib);
       a.style.display=okLib?'':'none';
     });
-    stats.textContent='';
-    var b=document.createElement('b');b.textContent=shown;
-    stats.appendChild(document.createTextNode('显示 '));stats.appendChild(b);
-    stats.appendChild(document.createTextNode(' / {{TOTAL}} 个函数'+(q?' · 关键词「'+q+'」':'')));
+    shownCount=shown;
     empty.style.display=shown?'none':'block';
+    if(curEl){curEl.classList.remove('is-cur');curEl=null}   // 换了关键词或库，上次跳到的那张不再高亮
+    renderStats('');
+  }
+  var shownCount=0;
+  function renderStats(extra){
+    var q=search.value.trim().toLowerCase();
+    stats.textContent='';
+    var b=document.createElement('b');b.textContent=shownCount;
+    stats.appendChild(document.createTextNode('显示 '));stats.appendChild(b);
+    stats.appendChild(document.createTextNode(' / {{TOTAL}} 个函数'+(q?' · 关键词「'+q+'」':'')+extra));
   }
   search.addEventListener('input',apply);
+
+  // 在结果间跳转：搜索框里按 ↓ / Enter 到下一条，↑ / Shift+Enter 到上一条（像浏览器的查找条）
+  var curEl=null;
+  function stepResult(step){
+    var vis=cards.filter(function(c){return c.style.display!=='none'});
+    var i=stepIndex(vis.indexOf(curEl),vis.length,step);
+    if(curEl)curEl.classList.remove('is-cur');
+    curEl=vis[i];
+    if(!curEl)return;
+    curEl.classList.add('is-cur');curEl.scrollIntoView({block:'center'});
+    renderStats(' · 第 '+(i+1)+' / '+vis.length+' 个');
+  }
+  search.addEventListener('keydown',function(e){
+    if(e.isComposing||!search.value.trim())return;   // 输入法选字时按的 Enter 不算
+    if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();stepResult(e.key==='Enter'&&e.shiftKey?-1:1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();stepResult(-1)}
+  });
   document.addEventListener('keydown',function(e){
     if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}
     if(e.key==='Escape'){search.value='';apply();search.blur();}
+  });
+
+  // 词条锚点：点函数名复制带 #锚点 的链接（用 #锚点 打开页面时那张卡片会高亮，见 CSS :target）
+  cards.forEach(function(c){
+    var fn=c.querySelector('.fname');
+    fn.title='点击复制本词条的链接';fn.classList.add('link');
+    fn.addEventListener('click',function(){
+      var url=location.href.split('#')[0]+'#'+c.id;
+      try{history.replaceState(null,'','#'+c.id)}catch(e){}
+      if(!navigator.clipboard)return;
+      navigator.clipboard.writeText(url).then(function(){
+        fn.classList.add('copied');setTimeout(function(){fn.classList.remove('copied')},1400);
+      });
+    });
   });
 
   // 复制按钮
