@@ -141,7 +141,7 @@ DATA = [
 ("linalg.inv", "np.linalg.inv(a)", "矩阵求逆（解方程/组合权重）", "np.linalg.inv([[1,2],[3,4]])", "array([[-2. , 1. ],\n       [1.5, -0.5]])"),
 ("linalg.pinv", "np.linalg.pinv(a)", "伪逆（奇异矩阵也可求，最小二乘解）", "np.linalg.pinv(a)", "Moore-Penrose 伪逆"),
 ("linalg.det", "np.linalg.det(a)", "行列式（=0 说明矩阵奇异不可逆）", "np.linalg.det([[1,2],[3,4]])", "-2.0000000000000004"),
-("linalg.solve", "np.linalg.solve(A, b)", "解线性方程组 Ax=b（比先求逆再乘快且稳）", "np.linalg.solve([[1,1]],[2,4] 的方阵形式)", "x 使 Ax=b 成立"),
+("linalg.solve", "np.linalg.solve(A, b)", "解线性方程组 Ax=b（比先求逆再乘快且稳）", "np.linalg.solve([[1, 1], [1, -1]], [5, 1])", "array([3., 2.])"),
 ("linalg.lstsq", "np.linalg.lstsq(A, b)", "最小二乘解（回归系数）", "np.linalg.lstsq(X, y, rcond=None)", "返回系数等元组"),
 ("linalg.eig", "np.linalg.eig(a)", "特征值和特征向量（PCA/马科维茨）", "np.linalg.eig(np.eye(2))", "特征值都是 1"),
 ("linalg.eigh", "np.linalg.eigh(a)", "对称/厄米矩阵特征分解（更快更稳，协方差矩阵用它）", "np.linalg.eigh(np.eye(2))", "特征值 1, 1"),
