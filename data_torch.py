@@ -95,7 +95,7 @@ DATA = [
 ]),
 ("nn 常用层", [
 ("nn.Module", "class Net(nn.Module): def forward(self, x):", "所有网络基类：__init__ 定义层，forward 写前向", "class Net(nn.Module): ...", "自定义网络"),
-("nn.Sequential", "nn.Sequential(nn.Linear(10,5), nn.ReLU(), nn.Linear(5,1))", "顺序容器（简单结构一行搞定）", "model = nn.Sequential(...)", "拼装模型"),
+("nn.Sequential", "nn.Sequential(nn.Linear(10,5), nn.ReLU(), nn.Linear(5,1))", "顺序容器（简单结构一行搞定）", "model = nn.Sequential(nn.Linear(10, 5), nn.ReLU())", "拼装好的模型"),
 ("nn.Linear", "nn.Linear(in_features, out_features)", "全连接层 y = xW + b", "nn.Linear(784, 256)", "全连接"),
 ("nn.Conv2d", "nn.Conv2d(in_ch, out_ch, kernel_size, stride, padding)", "二维卷积（图像特征提取）", "nn.Conv2d(3, 64, kernel_size=3, padding=1)", "卷积层"),
 ("nn.Conv1d", "nn.Conv1d(in_ch, out_ch, k)", "一维卷积（时序/因子序列特征）", "nn.Conv1d(1, 16, 3)", "一维卷积"),

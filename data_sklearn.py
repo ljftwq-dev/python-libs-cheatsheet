@@ -97,7 +97,7 @@ DATA = [
 ("roc_curve", "fpr, tpr, thr = roc_curve(y, proba)", "ROC 曲线三要素（画图找最优阈值）", "roc_curve(y_te, proba)", "三数组"),
 ("confusion_matrix", "confusion_matrix(y_true, y_pred)", "混淆矩阵", "confusion_matrix(y_te, y_hat)", "2x2 矩阵"),
 ("classification_report", "classification_report(y_true, y_pred)", "一表打尽 precision/recall/f1（汇报神器）", "print(classification_report(y_te, y_hat))", "指标报表"),
-("mean_squared_error", "mean_squared_error(y_true, y_pred)", "MSE（sklearn 版负号 mse 是负的，maximize 语义）", "mean_squared_error(y_te, y_hat)", "损失值"),
+("mean_squared_error", "mean_squared_error(y_true, y_pred)", "均方误差 MSE（非负，越小越好；交叉验证里的评分名是 'neg_mean_squared_error'，取了负号）", "mean_squared_error(y_te, y_hat)", "损失值"),
 ("mean_absolute_error", "mean_absolute_error(y_true, y_pred)", "MAE 平均绝对误差", "mean_absolute_error(y_te, y_hat)", "损失值"),
 ("r2_score", "r2_score(y_true, y_pred)", "R 方（1 完美，0 等于均值，可为负）", "r2_score(y_te, y_hat)", "0.8 之类"),
 ("mean_absolute_percentage_error", "mean_absolute_percentage_error(y, yhat)", "MAPE 百分比误差（业务侧好解释）", "mean_absolute_percentage_error(y_te, y_hat)", "0.05 之类"),
