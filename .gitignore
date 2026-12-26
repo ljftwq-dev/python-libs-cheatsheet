@@ -1,3 +1,11 @@
 __pycache__/
 *.pyc
 .opencode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
