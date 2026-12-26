@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 """构建《四库函数速查大全》单文件交互式 HTML。
-用法: python build_html.py  → 生成 cheatsheet.html"""
+用法: python build_html.py            → 在脚本同目录生成 cheatsheet.html
+      python build_html.py --out 路径 → 生成到指定文件"""
+import argparse
 import html
 import importlib
+from pathlib import Path
+
+OUTPUT_NAME = "cheatsheet.html"
 
 LIBS = ["numpy", "pandas", "sklearn", "torch"]
 
@@ -42,7 +47,8 @@ def entry_card(lib_id, sec_name, idx, e):
 </div>'''
 
 
-def build():
+def build(out_path=None):
+    """生成 HTML。out_path 省略时写到脚本同目录的 cheatsheet.html（即仓库里那一份）。"""
     libs, total = collect()
 
     # 侧栏目录
@@ -83,9 +89,12 @@ def build():
     html_doc = TEMPLATE.replace("{{TOTAL}}", str(total)).replace("{{TABS}}", "".join(tab_parts)) \
         .replace("{{NAV}}", "".join(nav_parts)).replace("{{BODY}}", "".join(body_parts)) \
         .replace("{{DATE}}", "2026-09")
-    with open("cheatsheet.html", "w", encoding="utf-8") as f:
-        f.write(html_doc)
-    print(f"[OK] cheatsheet.html  词条总数: {total}")
+    out = Path(out_path) if out_path else Path(__file__).resolve().with_name(OUTPUT_NAME)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html_doc, encoding="utf-8")
+    print(f"[OK] {out_path or OUTPUT_NAME}  词条总数: {total}")
+    for _lib_id, lib_name, data, n in libs:
+        print(f"     {lib_name:<12} {len(data):>2} 类 {n:>3} 条")
 
 
 TEMPLATE = r'''<!DOCTYPE html>
@@ -297,5 +306,13 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 </body>
 </html>'''
 
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="构建《四库函数速查大全》单文件交互式 HTML")
+    parser.add_argument("--out", default=None,
+                        help=f"输出文件路径，默认是脚本同目录的 {OUTPUT_NAME}")
+    build(parser.parse_args(argv).out)
+
+
 if __name__ == "__main__":
-    build()
+    main()
