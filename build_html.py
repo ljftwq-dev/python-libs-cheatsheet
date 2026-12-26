@@ -103,6 +103,14 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>四库函数速查大全 · NumPy / pandas / sklearn / PyTorch</title>
+<script>
+/*== pure-begin ==*/
+function resolveTheme(stored,systemDark){return stored==='dark'||stored==='light'?stored:(systemDark?'dark':'light')}
+/*== pure-end ==*/
+(function(){var t=null,s=false;try{t=localStorage.getItem('cheatsheet-theme')}catch(e){}
+try{s=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}
+document.documentElement.setAttribute('data-theme',resolveTheme(t,s))})();
+</script>
 <style>
 :root{
   --bg:#f6f7fb; --card:#ffffff; --text:#1f2430; --muted:#68718a; --border:#e3e6f0;
@@ -110,7 +118,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   --shadow:0 1px 3px rgba(20,30,60,.07),0 4px 14px rgba(20,30,60,.05);
 }
 [data-theme=dark]{ --bg:#12141c; --card:#1b1f2b; --text:#e4e8f4; --muted:#98a1bb; --border:#2a3040;
-  --code-bg:#0b0f1a; --code-tx:#d5ddf0; --out-bg:#1e2620; --shadow:0 1px 3px rgba(0,0,0,.4); }
+  --code-bg:#0b0f1a; --code-tx:#d5ddf0; --out-bg:#1e2620; --shadow:0 1px 3px rgba(0,0,0,.4); color-scheme:dark; }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Segoe UI","Microsoft YaHei",-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
 a{color:var(--accent);text-decoration:none}
@@ -153,7 +161,7 @@ a{color:var(--accent);text-decoration:none}
 .sec-title i{font-style:normal;font-size:12px;color:var(--muted);background:var(--card);
   border:1px solid var(--border);border-radius:10px;padding:0 8px}
 /* 卡片网格 */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(395px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(395px,100%),1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--lc,var(--accent));
   border-radius:12px;padding:13px 16px;box-shadow:var(--shadow);transition:.15s}
 .card:hover{transform:translateY(-2px)}
@@ -168,7 +176,7 @@ a{color:var(--accent);text-decoration:none}
   overflow-x:auto;font-size:12.8px;font-family:Consolas,monospace;line-height:1.55}
 .copy-btn{position:absolute;top:7px;right:7px;font-size:11px;padding:2px 9px;border-radius:6px;
   border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#aab6d4;cursor:pointer;opacity:0;transition:.15s}
-.card:hover .copy-btn{opacity:1}
+.card:hover .copy-btn,.copy-btn:focus-visible{opacity:1}
 .copy-btn:hover{background:rgba(255,255,255,.2)}
 .fout{margin-top:7px;font-size:12.5px}
 .fout code{font-family:Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#4a7c3f}
@@ -180,18 +188,33 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 [data-theme=dark] mark{background:#7a5c00;color:#ffe58a}
 #empty{display:none;text-align:center;color:var(--muted);padding:60px 0;font-size:15px}
 .footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media (max-width:900px){ .sidebar{display:none} .layout{padding:14px} }
+/* 打印 / 存 PDF：只印词条，不管当前是深色还是浅色；卡片不拆到两页 */
+@media print{
+  @page{margin:10mm 12mm}
+  :root,[data-theme=dark]{--bg:#fff;--card:#fff;--text:#000;--muted:#444;--border:#bbb;
+    --code-bg:#f3f3f3;--code-tx:#000;--out-bg:#fff;--shadow:none;color-scheme:light}
+  html,body{background:#fff;color:#000}
+  .topbar,.tabs,.sidebar,.copy-btn,#empty{display:none!important}
+  .layout{display:block;padding:0;max-width:none}
+  .grid{display:block;columns:2;column-gap:12px}
+  .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .lib-title,.sec-title{break-after:avoid;page-break-after:avoid}
+  mark{background:none}
+  .fout code{color:#2d5a1e}
+  a{color:inherit}
+}
+@media (max-width:900px){ .sidebar{display:none} .layout{padding:14px} .title small{display:block;margin:4px 0 0;white-space:normal} }
 </style>
 </head>
 <body>
 <div class="topbar">
   <div class="title">四库函数速查大全<small>NumPy · pandas · scikit-learn · PyTorch｜{{TOTAL}} 个函数｜{{DATE}}</small></div>
   <div class="searchwrap">
-    <input id="search" type="text" placeholder="搜索：函数名 / 中文说明 / 分类，如 rolling、缺失值、dropout …">
+    <input id="search" type="text" placeholder="搜索：函数名 / 说明 / 分类，多个词用空格隔开，如 rolling std …">
     <span class="kbd">/ 聚焦</span>
   </div>
   <span id="stats"></span>
-  <button class="theme-btn" id="themeBtn" title="切换深浅色">🌙</button>
+  <button class="theme-btn" id="themeBtn" title="切换深浅色" aria-label="切换深色 / 浅色模式">🌙</button>
 </div>
 <div class="tabs">{{TABS}}</div>
 <div class="layout">
@@ -204,6 +227,21 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 </div>
 <script>
 (function(){
+  /*== pure-begin ==*/
+  // 下面几个函数不碰 DOM，tests/js/page.test.mjs 会把它们单独抽出来测；改动请同步测试
+  function escapeRegExp(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+  // 搜索词：去首尾空白、转小写、按空白切开后，每个词都要在卡片里出现
+  function parseQuery(q){return q.trim().toLowerCase().split(/\s+/).filter(Boolean)}
+  function cardMatches(haystack,terms){for(var i=0;i<terms.length;i++){if(haystack.indexOf(terms[i])<0)return false}return true}
+  // 把一段纯文本按搜索词切成 [{t: 文本, hit: 是否命中}]，命中部分交给调用方包成 <mark>
+  function highlightChunks(text,terms){
+    if(!terms.length)return [{t:text,hit:false}];
+    var alt=terms.slice().sort(function(a,b){return b.length-a.length}).map(escapeRegExp).join('|');
+    var parts=text.split(new RegExp('('+alt+')','gi')),out=[],i;
+    for(i=0;i<parts.length;i++){if(parts[i]!=='')out.push({t:parts[i],hit:i%2===1})}
+    return out;
+  }
+  /*== pure-end ==*/
   var cards=[].slice.call(document.querySelectorAll('.card'));
   var secs=[].slice.call(document.querySelectorAll('.sec-title'));
   var libBlocks=[].slice.call(document.querySelectorAll('.lib-block'));
@@ -221,30 +259,28 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){setLib(t.dataset.lib)})});
 
-  function hlText(el,q){
-    if(el.dataset.orig===undefined)el.dataset.orig=el.innerHTML;
-    var orig=el.dataset.orig;
-    if(!q){el.innerHTML=orig;return;}
-    var re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
-    el.innerHTML=orig.replace(re,'<mark>$1</mark>');
+  // 高亮：拿纯文本重建节点，不走 innerHTML——旧写法在转义后的 HTML 上做替换，
+  // 说明里的 & 会被拆成字面的 "&amp;"
+  function hlText(el,terms){
+    if(el.dataset.orig===undefined)el.dataset.orig=el.textContent;
+    if(!terms.length){if(el.dataset.on){el.textContent=el.dataset.orig;delete el.dataset.on}return}
+    el.textContent='';
+    highlightChunks(el.dataset.orig,terms).forEach(function(ch){
+      if(!ch.hit){el.appendChild(document.createTextNode(ch.t));return}
+      var m=document.createElement('mark');m.textContent=ch.t;el.appendChild(m);
+    });
+    el.dataset.on='1';
   }
 
   function apply(){
-    var q=search.value.trim().toLowerCase();
-    var shown=0;
+    var q=search.value.trim().toLowerCase(),terms=parseQuery(q),shown=0;
     cards.forEach(function(c){
       var okLib=(curLib==='all'||c.classList.contains('lib-'+curLib));
-      var okQ=!q||c.dataset.hl.indexOf(q)>-1;
-      var show=okLib&&okQ;
+      var show=okLib&&cardMatches(c.dataset.hl,terms);
       c.style.display=show?'':'none';
       if(show)shown++;
-      if(okLib&&okQ&&q){
-        hlText(c.querySelector('.fname'),q);
-        hlText(c.querySelector('.fdesc'),q);
-      }else{
-        hlText(c.querySelector('.fname'),'');
-        hlText(c.querySelector('.fdesc'),'');
-      }
+      var fn=c.querySelector('.fname'),fd=c.querySelector('.fdesc');
+      if(show&&terms.length){hlText(fn,terms);hlText(fd,terms)}else{hlText(fn,[]);hlText(fd,[])}
     });
     // 隐藏没有可见卡片的分类标题和空区块
     secs.forEach(function(s){
@@ -269,7 +305,10 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       var okLib=(curLib==='all'||a.dataset.lib===curLib);
       a.style.display=okLib?'':'none';
     });
-    stats.innerHTML='显示 <b>'+shown+'</b> / {{TOTAL}} 个函数'+(q?' · 关键词「'+q+'」':'');
+    stats.textContent='';
+    var b=document.createElement('b');b.textContent=shown;
+    stats.appendChild(document.createTextNode('显示 '));stats.appendChild(b);
+    stats.appendChild(document.createTextNode(' / {{TOTAL}} 个函数'+(q?' · 关键词「'+q+'」':'')));
     empty.style.display=shown?'none':'block';
   }
   search.addEventListener('input',apply);
@@ -290,15 +329,23 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     });
   });
 
-  // 深浅色
+  // 深浅色：<head> 里的脚本已经在首屏前定好主题（存过的偏好优先，否则跟系统）；
+  // 这里负责按钮切换，以及用户没手动选过时跟着系统变
   var themeBtn=document.getElementById('themeBtn');
+  function syncThemeBtn(){themeBtn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙'}
+  function setTheme(t){document.documentElement.setAttribute('data-theme',t);syncThemeBtn()}
   themeBtn.addEventListener('click',function(){
-    var cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
-    document.documentElement.setAttribute('data-theme',cur);
-    themeBtn.textContent=cur==='dark'?'☀️':'🌙';
-    try{localStorage.setItem('cheatsheet-theme',cur)}catch(e){}
+    var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    setTheme(t);try{localStorage.setItem('cheatsheet-theme',t)}catch(e){}
   });
-  try{var t=localStorage.getItem('cheatsheet-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');themeBtn.textContent='☀️';}}catch(e){}
+  try{
+    if(!localStorage.getItem('cheatsheet-theme')&&window.matchMedia){
+      var mq=window.matchMedia('(prefers-color-scheme: dark)');
+      var onSystem=function(){setTheme(resolveTheme(null,mq.matches))};
+      mq.addEventListener?mq.addEventListener('change',onSystem):mq.addListener(onSystem);
+    }
+  }catch(e){}
+  syncThemeBtn();
 
   apply();
 })();
