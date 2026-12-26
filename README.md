@@ -1,20 +1,26 @@
 # python-libs-cheatsheet · 四库函数速查大全
 
+[![CI](https://github.com/ljftwq-dev/python-libs-cheatsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/ljftwq-dev/python-libs-cheatsheet/actions/workflows/ci.yml)
+
 一个**单文件、可搜索、离线可用**的 Python 数据科学函数速查手册，覆盖四大库：
 
-| 库 | 函数数 | 分类数 |
+| 库 | 词条数 | 分类数 |
 |---|---|---|
 | NumPy | 142 | 11 |
 | pandas | 127 | 13 |
 | scikit-learn | 81 | 12 |
 | PyTorch | 124 | 12 |
-| **合计** | **474** | 48 |
+| **合计** | **474** | **48** |
 
-每个词条包含：**函数签名 + 中文说明 + 最小示例代码 + 运行输出**，面向量化金融与数据科学场景（动量策略、回测防前视偏差、缺失值清洗、时序交叉验证、组内滚动等金融常用姿势都标了出来）。
+数字怎么来的：`python build_html.py` 跑完会在终端打印每个库的"分类数 / 词条数"，上表照抄那一屏。`tests/test_cheatsheet.py` 里有测试比对着这张表，改了 `data_*.py` 忘了改这里，CI 会红。
 
-## 使用方式
+一个词条不一定只对应一个函数：同族函数会合并成一条（如 `np.log / log2 / log10`、`gb.sum / mean / max...`），页面上写的"N 个函数"指的就是词条数。
 
-**直接下载 [cheatsheet.html](cheatsheet.html) 双击打开即可**——无任何依赖、无需联网、无外部 JS/CSS。
+每个词条包含：**函数签名 + 中文说明 + 最小示例代码 + 运行输出**，面向量化金融与数据科学场景（动量策略、回测防前视偏差、缺失值清洗、时序交叉验证、组内滚动等金融常用姿势都标了出来）。示例尽量短、能照抄，但不少示例假定你手里已经有 `df` / `X` / `model` 这类变量（看签名就知道该传什么），不是每条都能单独运行。
+
+## 怎么用
+
+在 GitHub 上打开 [cheatsheet.html](cheatsheet.html) 先看到的是源码，点右上角 **Download raw file** 保存，然后**双击打开即可**——单个 HTML 文件，无任何依赖、无需联网、无外部 JS/CSS。
 
 功能：
 - 🔍 实时搜索（函数名 / 中文说明 / 分类，支持中英文混合），按 `/` 聚焦搜索框，`Esc` 清空
@@ -23,28 +29,57 @@
 - 🌙 深色 / 浅色模式切换（记忆偏好）
 - 🧭 左侧分类目录导航
 
+小技巧：浏览器自带的 `Ctrl+F` 也能用，没被筛选掉的卡片都在页面里。
+
 ![preview](preview.png)
 
-## 自定义 / 重建
+## 生成 / 重建 HTML
 
-词条数据维护在各 `data_*.py` 中，格式为 `(函数名, 签名, 中文说明, 示例代码, 输出)`：
+词条数据维护在各 `data_*.py` 中，一条词条一行，格式为 `(函数名, 签名, 中文说明, 示例代码, 输出)`：
 
 ```python
 ("np.sign", "np.sign(x)", "符号函数：正→1，负→-1，零→0（动量策略仓位生成核心）",
  "np.sign([0.5, -0.5])", "array([ 1., -1.])"),
 ```
 
-改完数据后重建 HTML：
+三步走：
+
+1. **改词条**：编辑对应的 `data_*.py`（加新分类就多加一个 `("分类名", [...])`）。示例代码必须是合法 Python，测试会逐条做语法检查。
+2. **重新生成**：`python build_html.py`——写到脚本同目录的 `cheatsheet.html`，也就是仓库里那一份；想写到别处加 `--out 路径`。终端最后几行就是上面那张表的数字。
+3. **检查**：`python -m pytest -q`（见下一节），再看 `git diff --stat`：正常只有 `cheatsheet.html` 变化，每多一条词条体积大约增加 0.7 KB；要是 `data_*.py` 改了而 `cheatsheet.html` 没变，说明第 2 步漏了。
 
 ```bash
-python build_html.py   # → cheatsheet.html
+python build_html.py                    # → cheatsheet.html
+python build_html.py --out out/c.html   # 生成到指定位置
 ```
 
 加新库：新建 `data_xxx.py`（含 `LIB_NAME / LIB_ID / DATA`），在 `build_html.py` 的 `LIBS / LIB_META` 注册即可。
 
+## 测试
+
+```bash
+python -m pytest -q
+```
+
+只需要 Python（3.10 及以上；CI 实测 3.10 和 3.14，更低版本没测过）和 pytest（`pip install pytest`），**不用装四个库本身**：示例代码只做语法检查（`ast.parse`），不执行。CI 在 Python 3.10 和 3.14 上各跑一遍，并额外检查 `cheatsheet.html` 是不是重新生成过。
+
+测试盯着这几件事：
+
+- 每条词条是 5 个非空字符串，示例代码是合法 Python
+- 生成的 HTML 里词条一条不少、顺序一致，没有空的说明或示例
+- HTML 不引用外部资源（单文件、离线可用的承诺）
+- 两次生成结果字节一致；`--out` 和默认输出路径的行为
+- README 表格里的数字和 `data_*.py` 对得上
+
+## 参与贡献
+
+- **发现示例跑不通、说明有误**：开 Issue，写上函数名和你实际看到的结果。
+- **想加词条**：fork → 在对应 `data_*.py` 里加一行 → 按上面"三步走"生成并跑测试 → 发 PR。
+- **取舍原则**：一个词条只讲一件事，示例控制在一两行；同一函数的近亲合并成一条（`np.log / log2 / log10`），不为了凑数拆开。
+
 ## 词条选择原则
 
-不追求穷举全部 API（NumPy 有 600+ 函数、pandas 有 500+ 方法），而是覆盖**实际数据分析和量化工作流中高频出现的核心函数**，并给出可直接运行的最小示例。官方全量文档请见：
+不追求穷举全部 API（NumPy 有 600+ 函数、pandas 有 500+ 方法），而是覆盖**实际数据分析和量化工作流中高频出现的核心函数**，并给出尽量短、能照抄的示例。官方全量文档请见：
 
 - NumPy: https://numpy.org/doc/stable/
 - pandas: https://pandas.pydata.org/docs/
@@ -53,4 +88,4 @@ python build_html.py   # → cheatsheet.html
 
 ## License
 
-MIT
+MIT，全文见 [LICENSE](LICENSE)。词条里的示例代码可以随意取用。
