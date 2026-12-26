@@ -833,8 +833,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="card-head"><span class="fname">linalg.solve</span><span class="fsec">线性代数</span></div>
   <div class="fsig"><code>np.linalg.solve(A, b)</code></div>
   <div class="fdesc">解线性方程组 Ax=b（比先求逆再乘快且稳）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.linalg.solve([[1,1]],[2,4] 的方阵形式)</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>x 使 Ax=b 成立</code></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.linalg.solve([[1, 1], [1, -1]], [5, 1])</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>array([3., 2.])</code></div>
 </div><div class="card lib-numpy" data-hl="linalg.lstsq 线性代数 最小二乘解（回归系数） np.linalg.lstsq(a, b)" id="numpy-121">
   <div class="card-head"><span class="fname">linalg.lstsq</span><span class="fsec">线性代数</span></div>
   <div class="fsig"><code>np.linalg.lstsq(A, b)</code></div>
@@ -2903,8 +2903,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="card-head"><span class="fname">model.train / eval</span><span class="fsec">模型实用工具</span></div>
   <div class="fsig"><code>model.train() / model.eval()</code></div>
   <div class="fdesc">训练/评估模式切换（影响 Dropout 和 BatchNorm，忘了是经典 bug）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>model.eval(); with torch.no_grad(): ...</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>评估模式</code></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>model.eval(); y = model(x)</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>推理模式输出（Dropout 关、BatchNorm 用滑动统计）</code></div>
 </div><div class="card lib-torch" data-hl="model.to / cuda 模型实用工具 模型搬 gpu（数据和模型必须在同一设备） model.to(device)" id="torch-116">
   <div class="card-head"><span class="fname">model.to / cuda</span><span class="fsec">模型实用工具</span></div>
   <div class="fsig"><code>model.to(device)</code></div>

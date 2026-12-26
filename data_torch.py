@@ -142,7 +142,7 @@ DATA = [
 ("Sampler", "DataLoader(ds, sampler=WeightedRandomSampler(w, n))", "自定义采样策略（不均衡样本加权采样）", "DataLoader(ds, sampler=sampler)", "均衡批次"),
 ]),
 ("模型实用工具", [
-("model.train / eval", "model.train() / model.eval()", "训练/评估模式切换（影响 Dropout 和 BatchNorm，忘了是经典 bug）", "model.eval(); with torch.no_grad(): ...", "评估模式"),
+("model.train / eval", "model.train() / model.eval()", "训练/评估模式切换（影响 Dropout 和 BatchNorm，忘了是经典 bug）", "model.eval(); y = model(x)", "推理模式输出（Dropout 关、BatchNorm 用滑动统计）"),
 ("model.to / cuda", "model.to(device)", "模型搬 GPU（数据和模型必须在同一设备）", "model.to('cuda'); x = x.to('cuda')", "GPU 就绪"),
 ("model.state_dict", "model.state_dict()", "参数字典（保存/载入的正是它）", "sd = model.state_dict()", "OrderedDict 参数"),
 ("torch.save / load", "torch.save(obj, 'm.pt')", "保存模型/张量/任意对象", "torch.save(model.state_dict(), 'm.pt')", "已保存"),
