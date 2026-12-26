@@ -243,7 +243,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fsig"><code>a.dtype</code></div>
   <div class="fdesc">元素数据类型</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.array([1]).dtype</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>dtype(&#x27;int32&#x27;)</code></div>
+  <div class="fout"><span class="out-tag">输出</span><code>dtype(&#x27;int64&#x27;)</code></div>
 </div><div class="card lib-numpy" data-hl="astype 形状与变换 转换数据类型（浮点→整型会截断） a.astype(dtype)" id="numpy-24">
   <div class="card-head"><span class="fname">astype</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>a.astype(dtype)</code></div>
@@ -294,33 +294,32 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fdesc">删除所有长度 1 的轴（降维）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.squeeze([[[1, 2]]])</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>array([1, 2])</code></div>
-</div><div class="card lib-numpy" data-hl="np.concatenate 形状与变换 沿现有轴拼接数组 np.concatenate([a, b], axis=0)" id="numpy-32">
+</div><div class="card lib-numpy" data-hl="np.concatenate 形状与变换 沿现有轴拼接数组（传一个列表） np.concatenate([a, b], axis=0)" id="numpy-32">
   <div class="card-head"><span class="fname">np.concatenate</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>np.concatenate([a, b], axis=0)</code></div>
-  <div class="fdesc">沿现有轴拼接数组</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.concatenate([[1],[2]], [[3]])</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>array([[1],[2],[3]])</code></div>
+  <div class="fdesc">沿现有轴拼接数组（传一个列表）</div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.concatenate([[1, 2], [3]])</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>array([1, 2, 3])</code></div>
 </div><div class="card lib-numpy" data-hl="np.stack 形状与变换 沿新轴堆叠（形状须相同） np.stack([a, b], axis=0)" id="numpy-33">
   <div class="card-head"><span class="fname">np.stack</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>np.stack([a, b], axis=0)</code></div>
   <div class="fdesc">沿新轴堆叠（形状须相同）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.stack([1, 2], [3, 4])</code></pre></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.stack([[1, 2], [3, 4]])</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>array([[1, 2],
        [3, 4]])</code></div>
 </div><div class="card lib-numpy" data-hl="np.vstack 形状与变换 垂直拼接（按行堆，列数须同） np.vstack([a, b])" id="numpy-34">
   <div class="card-head"><span class="fname">np.vstack</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>np.vstack([a, b])</code></div>
   <div class="fdesc">垂直拼接（按行堆，列数须同）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.vstack([[1,2]], [[3,4]])</code></pre></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.vstack([[1, 2], [3, 4]])</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>array([[1, 2],
        [3, 4]])</code></div>
 </div><div class="card lib-numpy" data-hl="np.hstack 形状与变换 水平拼接（按列拼，行数须同） np.hstack([a, b])" id="numpy-35">
   <div class="card-head"><span class="fname">np.hstack</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>np.hstack([a, b])</code></div>
   <div class="fdesc">水平拼接（按列拼，行数须同）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.hstack([[1],[2]], [[3],[4]])</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>array([[1, 3],
-       [2, 4]])</code></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.hstack([[1, 2], [3, 4]])</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>array([1, 2, 3, 4])</code></div>
 </div><div class="card lib-numpy" data-hl="np.split 形状与变换 把数组切成 n 份（返回列表） np.split(a, n)" id="numpy-36">
   <div class="card-head"><span class="fname">np.split</span><span class="fsec">形状与变换</span></div>
   <div class="fsig"><code>np.split(a, n)</code></div>
@@ -466,7 +465,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fsig"><code>np.divmod(x, y)</code></div>
   <div class="fdesc">同时返回商和余数</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.divmod(7, 3)</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>(3, 1)</code></div>
+  <div class="fout"><span class="out-tag">输出</span><code>(2, 1)</code></div>
 </div><div class="card lib-numpy" data-hl="np.clip 数学运算 裁剪到区间 [lo, hi]（限仓/截尾winsorize 常用） np.clip(x, lo, hi)" id="numpy-60">
   <div class="card-head"><span class="fname">np.clip</span><span class="fsec">数学运算</span></div>
   <div class="fsig"><code>np.clip(x, lo, hi)</code></div>
@@ -670,7 +669,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fsig"><code>np.lexsort(keys)</code></div>
   <div class="fdesc">多关键字排序（最后一项为主键）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>np.lexsort([[1,0],[0,1]])</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>array([1, 0])</code></div>
+  <div class="fout"><span class="out-tag">输出</span><code>array([0, 1])</code></div>
 </div><div class="card lib-numpy" data-hl="np.unique 排序与去重 去重并排序（可返回下标/计数） np.unique(a)" id="numpy-94">
   <div class="card-head"><span class="fname">np.unique</span><span class="fsec">排序与去重</span></div>
   <div class="fsig"><code>np.unique(a)</code></div>
@@ -1111,8 +1110,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fdesc">每列内存占用（大表优化前先看）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.memory_usage()</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>每列字节数</code></div>
-</div><div class="card lib-pandas" data-hl="df duplicated 检查与预览 逐行标记是否重复行 df.duplicated()" id="pandas-25">
-  <div class="card-head"><span class="fname">df duplicated</span><span class="fsec">检查与预览</span></div>
+</div><div class="card lib-pandas" data-hl="df.duplicated 检查与预览 逐行标记是否重复行 df.duplicated()" id="pandas-25">
+  <div class="card-head"><span class="fname">df.duplicated</span><span class="fsec">检查与预览</span></div>
   <div class="fsig"><code>df.duplicated()</code></div>
   <div class="fdesc">逐行标记是否重复行</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.duplicated().sum()</code></pre></div>
@@ -1315,12 +1314,12 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fdesc">一次算多个统计量；可字典指定每列不同函数</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.agg({&#x27;ret&#x27;:&#x27;mean&#x27;, &#x27;vol&#x27;:&#x27;std&#x27;})</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>指定列指定统计</code></div>
-</div><div class="card lib-pandas" data-hl="df.applymap 变换与应用 逐元素应用（2.x 起改用 df.map，老代码常见） df.applymap(func)" id="pandas-59">
+</div><div class="card lib-pandas" data-hl="df.applymap 变换与应用 逐元素应用（pandas 3.0 已移除，新代码用 df.map；读到老代码时认识它就行） df.applymap(func)" id="pandas-59">
   <div class="card-head"><span class="fname">df.applymap</span><span class="fsec">变换与应用</span></div>
   <div class="fsig"><code>df.applymap(func)</code></div>
-  <div class="fdesc">逐元素应用（2.x 起改用 df.map，老代码常见）</div>
+  <div class="fdesc">逐元素应用（pandas 3.0 已移除，新代码用 df.map；读到老代码时认识它就行）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.applymap(round)</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>同 df.map</code></div>
+  <div class="fout"><span class="out-tag">输出</span><code>pandas 2.x：同 df.map</code></div>
 </div><div class="card lib-pandas" data-hl="df.abs / round 变换与应用 绝对值 / 四舍五入 df[&#x27;ret&#x27;].abs()" id="pandas-60">
   <div class="card-head"><span class="fname">df.abs / round</span><span class="fsec">变换与应用</span></div>
   <div class="fsig"><code>df[&#x27;ret&#x27;].abs()</code></div>
@@ -1591,12 +1590,12 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fdesc">时间戳↔时期互转（&#x27;2026-09-09&#x27;→&#x27;2026-09&#x27;）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df[&#x27;dt&#x27;].dt.to_period(&#x27;M&#x27;)</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>月度 Period</code></div>
-</div><div class="card lib-pandas" data-hl="df.first / last 时间序列（量化核心） 从头/尾截取一段时间 df.first(&#x27;3d&#x27;)" id="pandas-105">
-  <div class="card-head"><span class="fname">df.first / last</span><span class="fsec">时间序列（量化核心）</span></div>
-  <div class="fsig"><code>df.first(&#x27;3D&#x27;)</code></div>
-  <div class="fdesc">从头/尾截取一段时间</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.last(&#x27;5D&#x27;)</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>最后 5 天</code></div>
+</div><div class="card lib-pandas" data-hl="df.loc 时间切片 时间序列（量化核心） 按时间截取一段（含两端）；旧的 df.first(&#x27;3d&#x27;) / df.last(&#x27;5d&#x27;) 已在 pandas 3.0 移除 df.loc[start:end]" id="pandas-105">
+  <div class="card-head"><span class="fname">df.loc 时间切片</span><span class="fsec">时间序列（量化核心）</span></div>
+  <div class="fsig"><code>df.loc[start:end]</code></div>
+  <div class="fdesc">按时间截取一段（含两端）；旧的 df.first(&#x27;3D&#x27;) / df.last(&#x27;5D&#x27;) 已在 pandas 3.0 移除</div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>df.loc[&#x27;2026-01-01&#x27;:&#x27;2026-03-31&#x27;]</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>这一段的行</code></div>
 </div><div class="card lib-pandas" data-hl="df.between_time 时间序列（量化核心） 日内时段切片（a股早盘；datetimeindex 索引时用） df.between_time(&#x27;09:30&#x27;, &#x27;11:30&#x27;)" id="pandas-106">
   <div class="card-head"><span class="fname">df.between_time</span><span class="fsec">时间序列（量化核心）</span></div>
   <div class="fsig"><code>df.between_time(&#x27;09:30&#x27;, &#x27;11:30&#x27;)</code></div>
@@ -2155,10 +2154,10 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="fdesc">一表打尽 precision/recall/f1（汇报神器）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>print(classification_report(y_te, y_hat))</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>指标报表</code></div>
-</div><div class="card lib-sklearn" data-hl="mean_squared_error 评估指标 mse（sklearn 版负号 mse 是负的，maximize 语义） mean_squared_error(y_true, y_pred)" id="sklearn-72">
+</div><div class="card lib-sklearn" data-hl="mean_squared_error 评估指标 均方误差 mse（非负，越小越好；交叉验证里的评分名是 &#x27;neg_mean_squared_error&#x27;，取了负号） mean_squared_error(y_true, y_pred)" id="sklearn-72">
   <div class="card-head"><span class="fname">mean_squared_error</span><span class="fsec">评估指标</span></div>
   <div class="fsig"><code>mean_squared_error(y_true, y_pred)</code></div>
-  <div class="fdesc">MSE（sklearn 版负号 mse 是负的，maximize 语义）</div>
+  <div class="fdesc">均方误差 MSE（非负，越小越好；交叉验证里的评分名是 &#x27;neg_mean_squared_error&#x27;，取了负号）</div>
   <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>mean_squared_error(y_te, y_hat)</code></pre></div>
   <div class="fout"><span class="out-tag">输出</span><code>损失值</code></div>
 </div><div class="card lib-sklearn" data-hl="mean_absolute_error 评估指标 mae 平均绝对误差 mean_absolute_error(y_true, y_pred)" id="sklearn-73">
@@ -2669,8 +2668,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="card-head"><span class="fname">nn.Sequential</span><span class="fsec">nn 常用层</span></div>
   <div class="fsig"><code>nn.Sequential(nn.Linear(10,5), nn.ReLU(), nn.Linear(5,1))</code></div>
   <div class="fdesc">顺序容器（简单结构一行搞定）</div>
-  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>model = nn.Sequential(...)</code></pre></div>
-  <div class="fout"><span class="out-tag">输出</span><code>拼装模型</code></div>
+  <div class="fcode"><button class="copy-btn" title="复制代码">复制</button><pre><code>model = nn.Sequential(nn.Linear(10, 5), nn.ReLU())</code></pre></div>
+  <div class="fout"><span class="out-tag">输出</span><code>拼装好的模型</code></div>
 </div><div class="card lib-torch" data-hl="nn.linear nn 常用层 全连接层 y = xw + b nn.linear(in_features, out_features)" id="torch-77">
   <div class="card-head"><span class="fname">nn.Linear</span><span class="fsec">nn 常用层</span></div>
   <div class="fsig"><code>nn.Linear(in_features, out_features)</code></div>
