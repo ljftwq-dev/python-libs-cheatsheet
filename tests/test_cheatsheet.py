@@ -50,7 +50,7 @@ class _CardText(HTMLParser):
     """按出现顺序收集卡片里的文本字段（实体已反转义）。
 
     fields["code"] 依次是每张卡片的 签名 / 示例 / 输出 三段；
-    hl 是每张卡片搜索用的 data-hl 索引串。
+    hl 是每张卡片搜索用的 data-hl 索引串，ids 是每张卡片的锚点 id。
     """
     LEAVES = {("span", "fname"): "fname", ("span", "fsec"): "fsec",
               ("div", "fdesc"): "fdesc", ("code", ""): "code"}
@@ -59,11 +59,15 @@ class _CardText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.fields = {k: [] for k in ("fname", "fsec", "fdesc", "code")}
         self.hl = []
+        self.ids = []
         self._key = self._tag = None
         self._buf = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        classes = a.get("class", "").split()
+        if tag == "div" and "card" in classes:
+            self.ids.append(a.get("id"))
         if "data-hl" in a:
             self.hl.append(a["data-hl"])
         key = self.LEAVES.get((tag, a.get("class", "")))
@@ -81,16 +85,17 @@ class _CardText(HTMLParser):
 
 
 def rendered_cards(doc):
-    """从 HTML 里抽出 ([(函数名, 分类, 说明, 签名, 示例, 输出), ...], [data-hl, ...])。"""
+    """从 HTML 里抽出 ([(函数名, 分类, 说明, 签名, 示例, 输出), ...], [data-hl, ...], [锚点 id, ...])。"""
     p = _CardText()
     p.feed(doc)
     f = p.fields
     n = len(f["fname"])
-    assert len(f["fsec"]) == len(f["fdesc"]) == len(p.hl) == n, "卡片的函数名 / 分类 / 说明 / 索引数量不一致"
+    assert len(f["fsec"]) == len(f["fdesc"]) == len(p.hl) == len(p.ids) == n, \
+        "卡片的函数名 / 分类 / 说明 / 索引 / id 数量不一致"
     assert len(f["code"]) == 3 * n, "每张卡片应有 签名 / 示例 / 输出 三段 code"
     cards = [(name, sec, desc, *f["code"][3 * i:3 * i + 3])
              for i, (name, sec, desc) in enumerate(zip(f["fname"], f["fsec"], f["fdesc"]))]
-    return cards, p.hl
+    return cards, p.hl, p.ids
 
 
 def expected_cards():
@@ -122,10 +127,28 @@ def test_build_renders_every_entry(tmp_path):
     """生成的 HTML 里每条词条按顺序渲染成一张卡片，没有空的说明或示例。"""
     out = tmp_path / "cheatsheet.html"
     build_html.build(out)
-    cards, hl = rendered_cards(out.read_text(encoding="utf-8"))
+    cards, hl, _ids = rendered_cards(out.read_text(encoding="utf-8"))
     assert cards == expected_cards()
     # 搜索索引 = 函数名 / 分类 / 说明 / 签名 四段小写拼接，少一段就搜不到
     assert hl == [" ".join(x.lower() for x in c[:4]) for c in expected_cards()]
+
+
+def test_entry_ids_are_stable(tmp_path, monkeypatch):
+    """锚点 id 从函数名来（numpy-linalg-solve、numpy-基础切片），插一条新词条不会让别的 id 变。"""
+    out = tmp_path / "a.html"
+    build_html.build(out)
+    before = rendered_cards(out.read_text(encoding="utf-8"))[2]
+    assert len(set(before)) == len(before), "锚点 id 不能重复"
+    assert {"numpy-linalg-solve", "numpy-基础切片", "pandas-df-loc", "pandas-df-loc-时间切片"} <= set(before)
+    assert all(re.fullmatch(r"[a-z]+-[\w-]+", i) for i in before), "id 里只能有字母数字、中文和 -"
+    # 在 NumPy 最前面插一个分类、一条词条：原来 474 张卡片的 id 一个都不能变
+    import data_numpy
+    monkeypatch.setattr(data_numpy, "DATA", [("新分类", [("demo.entry", "demo(x)", "占位", "demo()", "无")])]
+                                        + [(s, list(es)) for s, es in data_numpy.DATA])
+    build_html.build(tmp_path / "b.html")
+    after = rendered_cards((tmp_path / "b.html").read_text(encoding="utf-8"))[2]
+    assert after[0] == "numpy-demo-entry"
+    assert after[1:] == before
 
 
 def test_build_is_deterministic(tmp_path):
@@ -166,6 +189,13 @@ def test_print_stylesheet_prints_entries_only(tmp_path):
     assert re.search(r":root,\[data-theme=dark\]\{[^}]*--code-bg:#f", block), "打印时深色变量要换回浅色"
     assert re.search(r"\.card\{[^}]*break-inside:avoid", block)
     assert ".grid{display:block" in block, "打印时不用 grid（grid 分页不可靠），改用分栏"
+
+
+def test_header_shows_data_updated(tmp_path):
+    """页眉上的日期来自 build_html.DATA_UPDATED（YYYY-MM），改词条内容时要一起更新它。"""
+    doc = build_html_text(tmp_path)
+    assert re.fullmatch(r"\d{4}-\d{2}", build_html.DATA_UPDATED)
+    assert f"个函数｜{build_html.DATA_UPDATED}<" in doc
 
 
 def test_page_script_logic_with_node(tmp_path):

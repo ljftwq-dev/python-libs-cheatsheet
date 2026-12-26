@@ -12,13 +12,14 @@ const blocks = [...html.matchAll(/\/\*== pure-begin ==\*\/([\s\S]*?)\/\*== pure-
 assert.ok(blocks.length >= 2, "HTML 里应有两段 pure 代码（主题判定 + 搜索）");
 const api = new Function(
   blocks.join("\n") +
-    "\nreturn { escapeRegExp, parseQuery, cardMatches, highlightChunks, resolveTheme };",
+    "\nreturn { escapeRegExp, parseQuery, cardMatches, highlightChunks, resolveTheme, stepIndex };",
 )();
 
 test("pure 函数确实被页面脚本调用（测的不是死代码）", () => {
   assert.match(html, /cardMatches\(c\.dataset\.hl,terms\)/);
   assert.match(html, /highlightChunks\(el\.dataset\.orig,terms\)/);
   assert.match(html, /resolveTheme\(t,s\)/);
+  assert.match(html, /stepIndex\(vis\.indexOf\(curEl\),vis\.length,step\)/);
   assert.doesNotMatch(html, /el\.innerHTML=orig/, "高亮不该再走 innerHTML");
 });
 
@@ -85,4 +86,15 @@ test("resolveTheme: 存过的偏好优先，没存过就跟系统，存了乱码
   assert.equal(api.resolveTheme("light", true), "light");
   assert.equal(api.resolveTheme("blue", true), "dark");
   assert.equal(api.resolveTheme("blue", false), "light");
+});
+
+test("stepIndex: 结果间跳转，没选中时向下从 0 开始、向上从最后一个开始，到头绕回", () => {
+  assert.equal(api.stepIndex(-1, 5, 1), 0);
+  assert.equal(api.stepIndex(-1, 5, -1), 4);
+  assert.equal(api.stepIndex(0, 5, -1), 4);
+  assert.equal(api.stepIndex(4, 5, 1), 0);
+  assert.equal(api.stepIndex(2, 5, 1), 3);
+  assert.equal(api.stepIndex(2, 5, -1), 1);
+  assert.equal(api.stepIndex(0, 1, 1), 0);
+  assert.equal(api.stepIndex(-1, 0, 1), -1);
 });
