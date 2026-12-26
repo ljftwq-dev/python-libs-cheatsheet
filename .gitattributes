@@ -1,0 +1,4 @@
+# 统一行尾：不管贡献者的 core.autocrlf 设成什么，进仓库的文本一律 LF，
+# 这样 Windows 上重新生成的 cheatsheet.html（Python 文本模式写出的是 CRLF）不会变成整文件 diff。
+* text=auto
+*.png binary
